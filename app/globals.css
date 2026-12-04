@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+/* Tema da Ponte: fundo claro, um azul de destaque e laranja só para atenção. */
+@theme {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Inter Variable", ui-sans-serif, sans-serif;
+
+
+  --color-ink: #0f172a;
+  --color-ink-soft: #3b4352;
+  --color-muted: #5b6472;
+  --color-line: #e4e7ec;
+  --color-line-strong: #d0d5dd;
+  --color-canvas: #f6f7f9;
+  --color-track: #eef1f5;
+
+  --color-brand: #2453e8;
+  --color-brand-dark: #1a3fb8;
+  --color-brand-soft: #eaf0ff;
+  --color-brand-mid: #8fa8f3;
+  --color-brand-light: #b9c8f8;
+
+  --color-attention: #c2410c;
+  --color-attention-dark: #9a3412;
+  --color-attention-soft: #fff1e0;
+  --color-success: #127a4b;
+}
+
+html {
+  background: var(--color-canvas);
+  color: var(--color-ink);
+}
+
+body {
+  font-family: var(--font-sans);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.02em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 2px;
+}
+
+@keyframes wave {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
