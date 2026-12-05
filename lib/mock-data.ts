@@ -1,4 +1,5 @@
-// Dados de exemplo do MVP. Na próxima etapa, isto vem do banco (Supabase) e da IA.
+// Dados de exemplo do MVP. Vagas, sessões e relatórios já vêm do Supabase (lib/data/);
+// perguntas e conteúdo do relatório ainda saem daqui até a IA entrar.
 // Mantenha os mesmos formatos (tipos abaixo) para a troca ser simples.
 
 export type SkillScore = { label: string; score: number };
@@ -28,6 +29,36 @@ export type Criterion = {
   comment: string;
   needsWork?: boolean;
 };
+
+/** Próximo treino sugerido no relatório (como PracticeItem, sem ícone). */
+export type NextStep = {
+  title: string;
+  description: string;
+  href: string;
+  duration: string;
+};
+
+/** Relatório de uma sessão de entrevista. */
+export type Report = {
+  score: number;
+  verdict: string;
+  headline: string;
+  meta: string;
+  criteria: Criterion[];
+  corrections: Correction[];
+  next: NextStep[];
+};
+
+/** Vaga colada no Início. */
+export type JobPosting = {
+  title: string;
+  description: string;
+  area: string;
+  stage: string;
+};
+
+/** Resposta dada a uma pergunta da entrevista. */
+export type InterviewAnswer = { questionId: string; transcript: string };
 
 export const user = {
   firstName: "Matheus",
@@ -163,7 +194,7 @@ export const starSteps = [
   { key: "result", label: "Resultado", hint: "com um número, se puder" },
 ] as const;
 
-export const report = {
+export const report: Report = {
   score: 72,
   verdict: "Quase pronto para esta vaga",
   headline: "Você se comunica bem. Falta fechar as respostas com resultado.",

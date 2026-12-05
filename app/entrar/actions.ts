@@ -57,11 +57,19 @@ export async function verifyCode(_prev: LoginState, formData: FormData): Promise
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
+  const { data, error } = await supabase.auth.verifyOtp({ email, token, type: "email" });
 
-  if (error) {
+  if (error || !data.user) {
     return { step: "code", email, next, error: "Código inválido ou expirado. Confira ou peça um novo." };
   }
+
+  // Primeiro acesso: pergunta o nome antes de seguir.
+  const { data: profile } = await supabase
+    .from("profiles")
+    .select("first_name")
+    .eq("id", data.user.id)
+    .maybeSingle();
+  if (!profile?.first_name) redirect("/boas-vindas");
 
   redirect(next);
 }

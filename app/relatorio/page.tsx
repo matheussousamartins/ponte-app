@@ -1,31 +1,79 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { Card, ProgressBar, ScoreRing } from "@/components/ui";
 import { ChevronLeftIcon } from "@/components/icons";
 import { SpeakButton } from "@/components/speak-button";
-import { report } from "@/lib/mock-data";
+import { trainAgain } from "@/app/actions";
+import { getLatestReport } from "@/lib/data/reports";
 
 export const metadata: Metadata = {
   title: "Relatório da entrevista · Ponte",
 };
 
+const primaryButton =
+  "inline-flex h-11 items-center rounded-[10px] bg-brand px-[18px] text-sm font-semibold text-white hover:bg-brand-dark";
+
 export default function ReportPage() {
   return (
     <main className="mx-auto flex w-full max-w-[1120px] flex-col gap-6 px-5 pt-8 pb-14 sm:px-10">
+      <Suspense
+        fallback={
+          <p role="status" className="py-10 text-center text-sm text-muted">
+            Carregando o relatório…
+          </p>
+        }
+      >
+        <ReportContent />
+      </Suspense>
+    </main>
+  );
+}
+
+function BackLink() {
+  return (
+    <Link
+      href="/"
+      className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-dark"
+    >
+      <ChevronLeftIcon size={18} />
+      Início
+    </Link>
+  );
+}
+
+async function ReportContent() {
+  const report = await getLatestReport();
+
+  if (!report) {
+    return (
+      <>
+        <BackLink />
+        <Card aria-labelledby="titulo" className="flex flex-col items-start gap-3 p-6 sm:p-8">
+          <h1 id="titulo" className="text-[28px] leading-tight font-semibold">
+            Você ainda não tem relatório
+          </h1>
+          <p className="text-[15px] leading-relaxed text-muted">
+            Cole uma vaga no Início e faça a primeira entrevista simulada. O relatório aparece aqui no final.
+          </p>
+          <Link href="/" className={primaryButton}>
+            Começar uma entrevista
+          </Link>
+        </Card>
+      </>
+    );
+  }
+
+  return (
+    <>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Link
-          href="/"
-          className="inline-flex min-h-11 items-center gap-1.5 text-sm font-semibold text-brand hover:text-brand-dark"
-        >
-          <ChevronLeftIcon size={18} />
-          Início
-        </Link>
-        <Link
-          href="/entrevista"
-          className="inline-flex h-11 items-center rounded-[10px] bg-brand px-[18px] text-sm font-semibold text-white hover:bg-brand-dark"
-        >
-          Treinar de novo
-        </Link>
+        <BackLink />
+        <form action={trainAgain}>
+          <input type="hidden" name="jobId" value={report.jobId} />
+          <button type="submit" className={primaryButton}>
+            Treinar de novo
+          </button>
+        </form>
       </div>
 
       <Card aria-labelledby="titulo" className="flex flex-wrap items-center gap-8 p-6 sm:p-8">
@@ -98,6 +146,6 @@ export default function ReportPage() {
           ))}
         </div>
       </section>
-    </main>
+    </>
   );
 }

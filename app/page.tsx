@@ -1,11 +1,20 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { Sidebar } from "@/components/sidebar";
 import { JobForm } from "@/components/job-form";
 import { Card, CorrectionPair, ProgressBar } from "@/components/ui";
 import { ChatIcon, ClockIcon, FlameIcon, MailIcon } from "@/components/icons";
 import { frequentMistakes, skills, todayPractice, user } from "@/lib/mock-data";
+import { getProfile } from "@/lib/data/profile";
 
 const practiceIcons = { chat: ChatIcon, mail: MailIcon, clock: ClockIcon };
+
+const greetingClass = "text-[32px] font-semibold";
+
+async function Greeting() {
+  const profile = await getProfile();
+  return <h1 className={greetingClass}>{profile?.firstName ? `Olá, ${profile.firstName}` : "Olá!"}</h1>;
+}
 
 export default function HomePage() {
   return (
@@ -15,7 +24,9 @@ export default function HomePage() {
       <main className="flex w-full max-w-[1180px] min-w-0 flex-col gap-7 px-5 py-8 sm:px-10 md:py-10 lg:px-14">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div className="flex flex-col gap-1.5">
-            <h1 className="text-[32px] font-semibold">Olá, {user.firstName}</h1>
+            <Suspense fallback={<h1 className={greetingClass}>Olá!</h1>}>
+              <Greeting />
+            </Suspense>
             <p className="text-[15px] text-muted">
               Faltam {user.daysToInterview} dias para a sua entrevista. Hoje dá para treinar mais uma.
             </p>

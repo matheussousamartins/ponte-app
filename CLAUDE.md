@@ -6,9 +6,11 @@ Produto de inglês que ajuda brasileiros a conquistar vaga internacional: a pess
 
 ## Estado atual
 
-- MVP só de interface, com dados de exemplo em `lib/mock-data.ts`. Gravação, transcrição e notas são simuladas.
-- Rotas: `/` (Início), `/entrevista` (sessão, componente cliente `components/interview-session.tsx`), `/relatorio`.
-- A vaga colada no Início vai para `sessionStorage` (chave `ponte:vaga`) e aparece no cabeçalho da entrevista.
+- Supabase: login sem senha (código por e-mail), perfis, vagas, sessões e relatórios. SQL em `supabase/migrations/` (aplicado à mão no SQL Editor; toda tabela nova precisa de RLS).
+- Ainda simulados: perguntas, gravação, transcrição e o conteúdo do relatório (vêm de `lib/mock-data.ts`), além de sequência, nível, habilidades, erros frequentes e plano.
+- Rotas: `/entrar` e `/auth/confirm` (abertas), `/boas-vindas` (nome no primeiro acesso), `/` (Início), `/entrevista?sessao=<id>` (componente cliente `components/interview-session.tsx`), `/relatorio` (último relatório).
+- Acesso a dados: só por `lib/data/*` (servidor), com o cliente de `lib/supabase/server.ts`. Mutações em Server Actions (`app/actions.ts`, `app/entrar/actions.ts`). `proxy.ts` faz só a checagem otimista de login; quem protege os dados é o RLS.
+- `cacheComponents` está ligado: componentes que leem cookies/`searchParams` (ou seja, o Supabase) precisam ficar dentro de `<Suspense>`.
 
 ## Convenções
 
@@ -20,4 +22,4 @@ Produto de inglês que ajuda brasileiros a conquistar vaga internacional: a pess
 
 ## Próxima etapa
 
-Supabase (login, vagas, sessões, relatórios) e a entrevista com IA de verdade (perguntas a partir da vaga, voz em tempo real, relatório gerado pela IA).
+Entrevista com IA de verdade: perguntas a partir da vaga (`questionsFor` em `lib/data/interviews.ts`), voz em tempo real e relatório gerado pela IA (`completeInterview`), nos formatos de `lib/mock-data.ts`.

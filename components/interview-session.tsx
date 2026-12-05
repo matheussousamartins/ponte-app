@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { CheckIcon, ChevronLeftIcon, CircleIcon, MicIcon, ReplayIcon } from "./icons";
 import { Card } from "./ui";
-import { JOB_STORAGE_KEY, type SavedJob } from "./job-form";
-import { interviewer, interviewQuestions, sampleJob, starSteps } from "@/lib/mock-data";
+import { finishInterview } from "@/app/actions";
+import { interviewer, starSteps, type InterviewQuestion } from "@/lib/mock-data";
 
 type Phase = "question" | "recording" | "answered";
 
@@ -28,31 +29,16 @@ function speak(text: string, slow: boolean) {
   window.speechSynthesis.speak(utterance);
 }
 
-/** Primeira linha da vaga colada no Início, ou a vaga de exemplo. */
-function useJobTitle() {
-  const [title, setTitle] = useState(`${sampleJob.title} · ${sampleJob.meta}`);
-  const [stage, setStage] = useState("Entrevista com recrutador");
+type Props = {
+  sessionId: string;
+  /** Título da vaga, mostrado no cabeçalho. */
+  title: string;
+  /** Etapa da entrevista (ex.: "Entrevista com recrutador"). */
+  stage: string;
+  questions: InterviewQuestion[];
+};
 
-  useEffect(() => {
-    try {
-      const raw = sessionStorage.getItem(JOB_STORAGE_KEY);
-      if (!raw) return;
-      const job = JSON.parse(raw) as SavedJob;
-      const firstLine = job.description.split("\n")[0]?.trim();
-      // Leitura de um armazenamento externo depois da montagem.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (firstLine) setTitle(firstLine.slice(0, 90));
-      setStage(job.stage);
-    } catch {
-      // Mantém a vaga de exemplo.
-    }
-  }, []);
-
-  return { title, stage };
-}
-
-export function InterviewSession() {
-  const { title, stage } = useJobTitle();
+export function InterviewSession({ sessionId, title, stage, questions }: Props) {
   const [index, setIndex] = useState(0);
   const [phase, setPhase] = useState<Phase>("question");
   const [wordsShown, setWordsShown] = useState(0);
@@ -60,9 +46,12 @@ export function InterviewSession() {
   const [slow, setSlow] = useState(false);
   const [elapsed, setElapsed] = useState(0);
   const startedAt = useRef<number | null>(null);
+  const router = useRouter();
+  const [finishing, startFinishing] = useTransition();
+  const [finishError, setFinishError] = useState(false);
 
-  const question = interviewQuestions[index];
-  const total = interviewQuestions.length;
+  const question = questions[index];
+  const total = questions.length;
   const isLast = index === total - 1;
   const answerWords = useMemo(() => question.sampleAnswer.split(" "), [question]);
 
@@ -111,6 +100,18 @@ export function InterviewSession() {
     setShowTranslation(false);
   }
 
+  /** Grava as respostas dadas até aqui e abre o relatório. */
+  function finish() {
+    const answered = index + (phase === "answered" ? 1 : 0);
+    window.speechSynthesis?.cancel();
+    setFinishError(false);
+    startFinishing(async () => {
+      const result = await finishInterview(sessionId, answered).catch(() => ({ ok: false }));
+      if (result.ok) router.push("/relatorio");
+      else setFinishError(true);
+    });
+  }
+
   function toggleSlow() {
     const next = !slow;
     setSlow(next);
@@ -145,12 +146,14 @@ export function InterviewSession() {
           <span className="rounded-full bg-canvas px-3 py-2 text-[13px] tabular-nums" aria-label="Tempo de sessão">
             {formatTime(elapsed)}
           </span>
-          <Link
-            href="/relatorio"
-            className="inline-flex h-11 items-center rounded-[10px] border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas"
+          <button
+            type="button"
+            onClick={finish}
+            disabled={finishing}
+            className="inline-flex h-11 items-center rounded-[10px] border border-line-strong px-4 text-sm font-semibold text-ink hover:bg-canvas disabled:opacity-60"
           >
-            Encerrar e ver relatório
-          </Link>
+            {finishing ? "Gerando relatório…" : "Encerrar e ver relatório"}
+          </button>
         </div>
       </header>
 
@@ -217,12 +220,14 @@ export function InterviewSession() {
           <div className="flex flex-col items-center gap-3">
             {phase === "answered" ? (
               isLast ? (
-                <Link
-                  href="/relatorio"
-                  className="inline-flex h-12 items-center rounded-xl bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-dark"
+                <button
+                  type="button"
+                  onClick={finish}
+                  disabled={finishing}
+                  className="inline-flex h-12 items-center rounded-xl bg-brand px-6 text-[15px] font-semibold text-white hover:bg-brand-dark disabled:opacity-60"
                 >
-                  Ver relatório
-                </Link>
+                  {finishing ? "Gerando relatório…" : "Ver relatório"}
+                </button>
               ) : (
                 <button
                   type="button"
@@ -251,6 +256,11 @@ export function InterviewSession() {
               {phase === "recording" && "Gravando sua resposta · toque para enviar"}
               {phase === "answered" && (isLast ? "Última pergunta respondida" : "Resposta enviada")}
             </span>
+            {finishError && (
+              <p role="alert" className="text-sm text-attention-dark">
+                Não foi possível gerar o relatório. Tente de novo.
+              </p>
+            )}
           </div>
         </Card>
 
