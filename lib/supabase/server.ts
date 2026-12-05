@@ -1,4 +1,5 @@
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 
 export function supabaseEnv() {
@@ -19,6 +20,10 @@ export function supabaseEnv() {
  */
 export async function createClient() {
   const cookieStore = await cookies();
+  // O Supabase lê o relógio (Date.now) para checar a validade do login. Com Cache Components, isso
+  // precisa vir depois de io(), senão o Next tenta pré-renderizar a leitura. Em Server Actions e
+  // Route Handlers, io() resolve na hora.
+  await io();
   const { url, key } = supabaseEnv();
 
   return createServerClient(url, key, {
