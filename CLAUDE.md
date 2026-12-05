@@ -6,9 +6,9 @@ Produto de inglês que ajuda brasileiros a conquistar vaga internacional: a pess
 
 ## Estado atual
 
-- Supabase: login sem senha (código por e-mail), perfis, vagas, sessões e relatórios. SQL em `supabase/migrations/` (aplicado à mão no SQL Editor; toda tabela nova precisa de RLS).
+- Supabase: login com e-mail e senha (`signInWithPassword`/`signUp`; o link mágico está pronto e desligado em `lib/auth-config.ts`), perfis, vagas, sessões e relatórios. SQL em `supabase/migrations/` (aplicado à mão no SQL Editor; toda tabela nova precisa de RLS).
 - Ainda simulados: perguntas, gravação, transcrição e o conteúdo do relatório (vêm de `lib/mock-data.ts`), além de sequência, nível, habilidades, erros frequentes e plano.
-- Rotas: `/entrar` e `/auth/confirm` (abertas), `/boas-vindas` (nome no primeiro acesso), `/` (Início), `/entrevista?sessao=<id>` (componente cliente `components/interview-session.tsx`), `/relatorio` (último relatório).
+- Rotas: `/entrar`, `/cadastro` e `/auth/confirm` (abertas), `/boas-vindas` (nome, se faltar), `/` (Início), `/entrevista?sessao=<id>` (componente cliente `components/interview-session.tsx`), `/relatorio` (último relatório).
 - Acesso a dados: só por `lib/data/*` (servidor), com o cliente de `lib/supabase/server.ts`. Mutações em Server Actions (`app/actions.ts`, `app/entrar/actions.ts`). `proxy.ts` faz só a checagem otimista de login; quem protege os dados é o RLS.
 - `cacheComponents` está ligado: componentes que leem cookies/`searchParams` (ou seja, o Supabase) precisam ficar dentro de `<Suspense>`.
 

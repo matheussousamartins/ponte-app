@@ -1,9 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
+/** Telas de acesso: abertas sem login; quem já entrou é mandado para o Início. */
+const AUTH_PAGES = ["/entrar", "/cadastro"];
+
 /** Rotas abertas sem login. */
 function isPublic(pathname: string) {
-  return pathname === "/entrar" || pathname.startsWith("/auth/");
+  return AUTH_PAGES.includes(pathname) || pathname.startsWith("/auth/");
 }
 
 /**
@@ -44,7 +47,7 @@ export async function proxy(request: NextRequest) {
     return redirectKeepingCookies(url, response);
   }
 
-  if (loggedIn && pathname === "/entrar") {
+  if (loggedIn && AUTH_PAGES.includes(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/";
     url.search = "";
