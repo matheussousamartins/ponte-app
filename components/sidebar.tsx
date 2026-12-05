@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo } from "./icons";
 import { user } from "@/lib/mock-data";
+import { signOut } from "@/app/entrar/actions";
 
 const links = [
   { href: "/", label: "Início" },
@@ -57,6 +58,15 @@ export function Sidebar() {
           Ver planos
         </Link>
       </div>
+
+      <form action={signOut} className="md:-mt-3">
+        <button
+          type="submit"
+          className="min-h-11 w-full rounded-[10px] px-3 text-left text-sm text-ink-soft transition-colors hover:bg-canvas hover:text-ink"
+        >
+          Sair
+        </button>
+      </form>
       </div>
     </nav>
   );
